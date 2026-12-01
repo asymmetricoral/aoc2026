@@ -2,22 +2,16 @@ use std::collections::HashMap;
 
 pub fn solve(input: &str) {
     let frequency_vec = generate_frequency_vec(input);
-    println!("  Part 1: {}", part1_from_freq(&frequency_vec));
-    println!("  Part 2: {}", part2_from_freq(&frequency_vec));
+    println!("  Part 1: {}", mul_first_three(frequency_vec.iter().copied()));
+    println!("  Part 2: {}", mul_first_three(frequency_vec.iter().copied().rev()));
 }
 
-fn part1_from_freq(frequency_vec: &Vec<&str>) -> String {
-        frequency_vec.iter()
+fn mul_first_three<'a>(frequency_vec_iter: impl IntoIterator<Item = &'a str>) -> String {
+    frequency_vec_iter
+        .into_iter()
         .take(3)
-        .fold(1, |acc, item| acc * item.parse::<i32>().unwrap())
-        .to_string()
-}
-
-fn part2_from_freq(frequency_vec: &Vec<&str>) -> String {
-        frequency_vec.iter()
-        .rev()
-        .take(3)
-        .fold(1, |acc, item| acc * item.parse::<i32>().unwrap())
+        .map(|item| {item.parse::<i32>().unwrap()})
+        .product::<i32>()
         .to_string()
 }
 
@@ -46,13 +40,13 @@ mod tests {
     fn part1_passes() {
         let result = "186276";
         let frequency_vec = generate_frequency_vec(SAMPLE);
-        assert_eq!(result, part1_from_freq(&frequency_vec))
+        assert_eq!(result, mul_first_three(frequency_vec.iter().copied()))
     }
 
     #[test]
     fn part2_passes() {
         let result = "193050";
         let frequency_vec = generate_frequency_vec(SAMPLE);
-        assert_eq!(result, part2_from_freq(&frequency_vec))
+        assert_eq!(result, mul_first_three(frequency_vec.iter().copied().rev()))
     }
 }
