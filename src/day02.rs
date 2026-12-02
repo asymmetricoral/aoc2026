@@ -15,7 +15,7 @@ fn part1(input: &str) -> String {
         .fold(
             (0, Waypoint::Red),
             |(acc_distance, current_waypoint), goal| {
-                let next_waypoint = goal.unwrap();
+                let next_waypoint = goal;
                 (
                     acc_distance + waypoint_distance(current_waypoint, next_waypoint),
                     next_waypoint,
@@ -33,7 +33,7 @@ fn part2(input: &str) -> String {
             .chars()
             .map(char_to_waypoint)
             .fold(HashMap::new(), |mut map, waypoint| {
-                *map.entry(waypoint.unwrap()).or_insert(0) += 1;
+                *map.entry(waypoint).or_insert(0) += 1;
                 map
             });
     let mut current_waypoint = Waypoint::Red;
@@ -42,8 +42,8 @@ fn part2(input: &str) -> String {
 
     for w in Waypoint::iter().rev().take_while(|&w| w != Waypoint::Red) {
         if let Some(&count) = frequency_map.get(&w) {
-            total_distance += (count - 1) * UNIQUE_WAYPOINTS;
-            total_distance += waypoint_distance(current_waypoint, w);
+            total_distance +=
+                (count - 1) * UNIQUE_WAYPOINTS + waypoint_distance(current_waypoint, w);
             current_waypoint = w;
         }
     }
@@ -63,16 +63,16 @@ enum Waypoint {
     Violet = 5,
 }
 
-fn char_to_waypoint(c: char) -> Result<Waypoint, String> {
-    Ok(match c {
+fn char_to_waypoint(c: char) -> Waypoint {
+    match c {
         'r' => Waypoint::Red,
         'o' => Waypoint::Orange,
         'y' => Waypoint::Yellow,
         'g' => Waypoint::Green,
         'b' => Waypoint::Blue,
         'v' => Waypoint::Violet,
-        _ => return Err(format!("Illegal input: {}", c)),
-    })
+        _ => panic!("Invalid argument, {}", c),
+    }
 }
 
 fn waypoint_distance(current_waypoint: Waypoint, desired_waypoint: Waypoint) -> i32 {
