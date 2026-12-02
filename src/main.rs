@@ -1,7 +1,7 @@
 use std::env;
 
 type Solver = fn(&str);
-const SOLVERS: &[(u8, Solver)] = &[(1, aoc2026::day01::solve)];
+const SOLVERS: &[(u8, Solver)] = &[(1, aoc2026::day01::solve), (2, aoc2026::day02::solve)];
 
 fn parse_day_arg() -> u8 {
     let mut args = env::args().skip(1);
