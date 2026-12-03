@@ -1,5 +1,6 @@
 pub mod day01;
 pub mod day02;
+pub mod day03;
 
 pub fn read_input(day: u8) -> String {
     let path = format!("inputs/day{:02}.txt", day);
