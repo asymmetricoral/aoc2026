@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 use array2d::Array2D;
 use itertools::iproduct;
 
@@ -21,15 +19,12 @@ fn part2(input: &str) -> String {
     let matrix = create_matrix(input);
     let n = matrix.row_len() as isize;
 
-    let mut seen: HashSet<[(isize, isize); 4]> = HashSet::new();
-
     matrix
         .indices_row_major()
         .map(|coord| {
-            iproduct!(0..n, 0..n)
+            iproduct!(0..n, 1..n)
                 .filter(|(dr, dc)| !(*dr == 0 && *dc == 0))
                 .filter(|dir_vector| is_corner_of_square(dir_vector, &coord, &matrix))
-                .filter(|dir_vector| seen.insert(all_corners(coord, *dir_vector)))
                 .count()
         })
         .sum::<usize>()
