@@ -22,8 +22,7 @@ fn part2(input: &str) -> String {
     matrix
         .indices_row_major()
         .map(|coord| {
-            iproduct!(0..n, 1..n)
-                .filter(|(dr, dc)| !(*dr == 0 && *dc == 0))
+            iproduct!(0..(n - coord.0 as isize), 1..(n - coord.1 as isize))
                 .filter(|dir_vector| is_corner_of_square(dir_vector, &coord, &matrix))
                 .count()
         })
