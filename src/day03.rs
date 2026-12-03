@@ -59,14 +59,12 @@ fn is_corner_of_square(
 fn all_corners((row, col): (usize, usize), (dr, dc): (isize, isize)) -> [(isize, isize); 4] {
     let r0 = row as isize;
     let c0 = col as isize;
-    let mut corners = [
+    [
         (r0, c0),
         (r0 + dr, c0 + dc),
         (r0 + dr + dc, c0 + dc - dr),
         (r0 + dc, c0 - dr),
-    ];
-    corners.sort();
-    corners
+    ]
 }
 
 fn create_matrix(input: &str) -> Array2D<char> {
