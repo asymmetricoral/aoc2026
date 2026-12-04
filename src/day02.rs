@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use strum::IntoEnumIterator;
-use strum_macros::EnumIter;
+use crate::colour::Colour;
 
 pub fn solve(input: &str) {
     println!("  Part 1: {}", part1(input));
@@ -11,9 +11,9 @@ fn part1(input: &str) -> String {
     input
         .trim()
         .chars()
-        .map(char_to_waypoint)
+        .map(|c| Colour::try_from(c).unwrap())
         .fold(
-            (0, Waypoint::Red),
+            (0, Colour::Red),
             |(acc_distance, current_waypoint), goal| {
                 let next_waypoint = goal;
                 (
@@ -27,20 +27,19 @@ fn part1(input: &str) -> String {
 }
 
 fn part2(input: &str) -> String {
-    let frequency_map: HashMap<Waypoint, i32> =
-        input
-            .trim()
-            .chars()
-            .map(char_to_waypoint)
-            .fold(HashMap::new(), |mut map, waypoint| {
-                *map.entry(waypoint).or_insert(0) += 1;
-                map
-            });
-    let mut current_waypoint = Waypoint::Red;
+    let frequency_map: HashMap<Colour, i32> = input
+        .trim()
+        .chars()
+        .map(|c| Colour::try_from(c).unwrap())
+        .fold(HashMap::new(), |mut map, waypoint| {
+            *map.entry(waypoint).or_insert(0) += 1;
+            map
+        });
+    let mut current_waypoint = Colour::Red;
     let mut total_distance =
-        frequency_map.get(&Waypoint::Red).copied().unwrap_or(0) * UNIQUE_WAYPOINTS;
+        frequency_map.get(&Colour::Red).copied().unwrap_or(0) * UNIQUE_WAYPOINTS;
 
-    for w in Waypoint::iter().rev().take_while(|&w| w != Waypoint::Red) {
+    for w in Colour::iter().rev().take_while(|&w| w != Colour::Red) {
         if let Some(&count) = frequency_map.get(&w) {
             total_distance +=
                 (count - 1) * UNIQUE_WAYPOINTS + waypoint_distance(current_waypoint, w);
@@ -52,30 +51,7 @@ fn part2(input: &str) -> String {
 
 const UNIQUE_WAYPOINTS: i32 = 6;
 
-#[repr(i32)]
-#[derive(Copy, Clone, PartialEq, Eq, Hash, EnumIter)]
-enum Waypoint {
-    Red = 0,
-    Orange = 1,
-    Yellow = 2,
-    Green = 3,
-    Blue = 4,
-    Violet = 5,
-}
-
-fn char_to_waypoint(c: char) -> Waypoint {
-    match c {
-        'r' => Waypoint::Red,
-        'o' => Waypoint::Orange,
-        'y' => Waypoint::Yellow,
-        'g' => Waypoint::Green,
-        'b' => Waypoint::Blue,
-        'v' => Waypoint::Violet,
-        _ => panic!("Invalid argument, {}", c),
-    }
-}
-
-fn waypoint_distance(current_waypoint: Waypoint, desired_waypoint: Waypoint) -> i32 {
+fn waypoint_distance(current_waypoint: Colour, desired_waypoint: Colour) -> i32 {
     let distance = (desired_waypoint as i32 - current_waypoint as i32).rem_euclid(UNIQUE_WAYPOINTS);
     if distance == 0 {
         UNIQUE_WAYPOINTS
