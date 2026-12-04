@@ -1,4 +1,4 @@
-use std::env;
+use std::{env, time::Instant};
 
 type Solver = fn(&str);
 const SOLVERS: &[(u8, Solver)] = &[
@@ -26,8 +26,11 @@ fn main() {
     let day = parse_day_arg();
     let input = aoc2026::read_input(day);
 
+    let start = Instant::now();
     match SOLVERS.iter().find(|(d, _)| *d == day) {
         Some((_, solve)) => solve(&input),
         None => eprintln!("Day {day} is not implemented yet"),
     }
+    let elapsed = start.elapsed();
+    println!("Done! Elapsed: {:.2?}.", elapsed);
 }
