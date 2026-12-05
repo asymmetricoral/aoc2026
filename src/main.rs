@@ -6,6 +6,7 @@ const SOLVERS: &[(u8, Solver)] = &[
     (2, aoc2026::day02::solve),
     (3, aoc2026::day03::solve),
     (4, aoc2026::day04::solve),
+    (5, aoc2026::day05::solve),
 ];
 
 fn parse_day_arg() -> u8 {
