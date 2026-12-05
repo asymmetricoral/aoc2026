@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::{collections::HashSet};
 
 pub fn solve(input: &str) {
     println!("  Part 1: {}", part1(input));
@@ -6,52 +6,60 @@ pub fn solve(input: &str) {
 }
 
 fn part1(input: &str) -> String {
-    reachable_numbers(0, 3, &parse(input.trim()))
-        .iter()
-        .sum::<i32>()
-        .to_string()
+    let mut seen = HashSet::new();
+    reach(0, &mut seen, 3, &parse(input.trim()));
+    seen.iter().sum::<i32>().to_string()
 }
 
 fn part2(input: &str) -> String {
-    unimplemented!()
-}
-
-fn reachable_numbers(start: i32, steps: i32, operations: &Vec<Operation>) -> HashSet<i32> {
-    let mut seen = HashSet::new();
-    reach(start, &mut seen, steps, operations);
-    seen
+    let mut seen: HashSet<i32> = [0].into_iter().collect();
+    let mut previous_size = 0;
+    while seen.len() > previous_size {
+        previous_size = seen.len();
+        let copied_seen = seen.iter().copied().collect::<Vec<_>>();
+        for ele in copied_seen {
+            reach(ele, &mut seen, 1, &parse(input.trim()));
+        }
+    }
+    seen.iter().sum::<i32>().to_string()
 }
 
 fn reach(root: i32, seen: &mut HashSet<i32>, depth: i32, operations: &Vec<Operation>) {
-    if depth < 0 {
+    seen.insert(root);
+    if depth == 0 {
         return;
     }
-    seen.insert(root);
-    let results: Vec<i32> = operations
+
+    operations
         .iter()
         .map(|op| perform(&op, root))
-        .collect();
-
-    for val in results {
-        reach(val, seen, depth - 1, operations)
-    }
+        .for_each(|val| reach(val, seen, depth - 1, operations));
 }
 
-
 fn perform(operation: &Operation, display: i32) -> i32 {
-    match operation {
+    let res = match operation {
         Operation::APPEND(v) => display * 10 + v,
         Operation::MUL(v) => display * v,
         Operation::DIV(v) => display / v,
         Operation::REPLACE(from, to) => replace(display, *from, *to),
         Operation::OCT => to_octal(display),
         Operation::BKSP => display / 10,
+    };
+
+    identity_if_exceeds_limit(display, res)
+}
+
+fn identity_if_exceeds_limit(v: i32, v_new: i32) -> i32 {
+    if v_new > 9999 {
+        return v;
     }
+    v_new
 }
 
 fn to_octal(display: i32) -> i32 {
     format!("{display:o}").parse().unwrap()
 }
+
 fn replace(display: i32, from: i32, to: i32) -> i32 {
     display
         .to_string()
@@ -109,6 +117,7 @@ mod tests {
 
     #[test]
     fn part2_passes() {
-        unimplemented!()
+        let result = "35332647";
+        assert_eq!(result, part2(SAMPLE))
     }
 }
